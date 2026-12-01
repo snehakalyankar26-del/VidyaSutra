@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Coverage & Test Artifacts
+coverage/
+*.lcov
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+
+# OS & Editor Files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Netlify Local Cache
+.netlify/
+
+# Logs
+logs/
+*.log
+npm-debug.log*

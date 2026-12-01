@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="VidyaSutra: Adaptive Socratic tutoring companion, multimodal visual/audio learning aids, and localised Indian curriculum studio."
+    />
+    <title>VidyaSutra — Adaptive Tutoring &amp; Multimodal Learning Studio</title>
+    <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg" />
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <header class="site-header" role="banner">
+      <div class="header-inner container">
+        <div class="brand">
+          <img src="/icons/favicon.svg" alt="" width="36" height="36" class="brand-icon" />
+          <div>
+            <h1 class="brand-title">VidyaSutra</h1>
+            <p class="brand-subtitle">
+              Adaptive Tutoring Companion &bull; Multimodal Aids &bull; Localised Curriculum
+            </p>
+          </div>
+        </div>
+
+        <div class="header-controls">
+          <label class="inline-select">
+            <span class="sr-only">Local Context</span>
+            <select id="locale-select" aria-label="Local Context">
+              <option value="pune">Context: Pune / Maharashtra</option>
+              <option value="ncert">Context: CBSE / NCERT</option>
+              <option value="olympiad">Context: Olympiad Bridge</option>
+            </select>
+          </label>
+
+          <label class="inline-select">
+            <span class="sr-only">Bilingual Aid</span>
+            <select id="language-select" aria-label="Bilingual Language Aid">
+              <option value="mr">Aid: English + मराठी</option>
+              <option value="hi">Aid: English + हिन्दी</option>
+              <option value="en">Aid: English Only</option>
+            </select>
+          </label>
+
+          <button
+            type="button"
+            id="btn-load-sample"
+            class="btn btn-secondary"
+            aria-label="Load Pune sample learner data"
+          >
+            Load Sample Student
+          </button>
+
+          <button
+            type="button"
+            id="btn-theme-toggle"
+            class="btn btn-outline"
+            aria-pressed="false"
+            aria-label="Toggle dark or light color theme"
+          >
+            Dark Mode
+          </button>
+        </div>
+      </div>
+
+      <nav class="tab-nav container" role="navigation" aria-label="Learning Studios">
+        <div class="tablist" role="tablist" aria-label="VidyaSutra Workspaces">
+          <button
+            type="button"
+            role="tab"
+            id="tab-tutor"
+            aria-controls="panel-tutor"
+            aria-selected="true"
+            tabindex="0"
+            class="tab-btn active"
+          >
+            Adaptive Tutor
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="tab-multimodal"
+            aria-controls="panel-multimodal"
+            aria-selected="false"
+            tabindex="-1"
+            class="tab-btn"
+          >
+            Multimodal Lab &amp; Cards
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="tab-curriculum"
+            aria-controls="panel-curriculum"
+            aria-selected="false"
+            tabindex="-1"
+            class="tab-btn"
+          >
+            Localised Curriculum
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="tab-practice"
+            aria-controls="panel-practice"
+            aria-selected="false"
+            tabindex="-1"
+            class="tab-btn"
+          >
+            Adaptive Quiz
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="tab-planner"
+            aria-controls="panel-planner"
+            aria-selected="false"
+            tabindex="-1"
+            class="tab-btn"
+          >
+            Planner &amp; Export
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <main id="main-content" class="container main-layout" role="main">
+      <!-- Live Toast / Status Region -->
+      <div id="live-status" class="live-region" aria-live="polite" aria-atomic="true"></div>
+
+      <!-- Top KPI Readiness Strip -->
+      <section class="kpi-grid" aria-label="Learner Progress Overview">
+        <article class="kpi-card">
+          <p class="kpi-label">Overall Curriculum Readiness</p>
+          <p id="kpi-readiness" class="kpi-value">0%</p>
+          <div
+            class="progress-track"
+            role="progressbar"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+            aria-label="Overall curriculum readiness"
+            id="kpi-readiness-bar"
+          >
+            <div class="progress-fill" id="kpi-readiness-fill"></div>
+          </div>
+          <p id="kpi-readiness-note" class="kpi-note">0 of 6 topics mastered</p>
+        </article>
+
+        <article class="kpi-card">
+          <p class="kpi-label">Study Streak</p>
+          <p id="kpi-streak" class="kpi-value">0 days</p>
+          <p id="kpi-streak-note" class="kpi-note">Log a session to start your streak</p>
+        </article>
+
+        <article class="kpi-card">
+          <p class="kpi-label">Due Flashcards (SM-2)</p>
+          <p id="kpi-due-cards" class="kpi-value">0 due</p>
+          <p id="kpi-due-note" class="kpi-note">Spaced repetition keeps recall sharp</p>
+        </article>
+
+        <article class="kpi-card">
+          <p class="kpi-label">Priority Focus Topic</p>
+          <p id="kpi-focus-topic" class="kpi-value kpi-value-sm">Select a topic</p>
+          <p id="kpi-focus-note" class="kpi-note">Adaptive recommendations update live</p>
+        </article>
+      </section>
+
+      <!-- Rule-Based Insights Banner -->
+      <section class="card insights-card" aria-labelledby="insights-heading">
+        <div class="card-header-row">
+          <h2 id="insights-heading">Smart Learning Insights (100% Offline-Ready)</h2>
+          <span class="badge badge-info" id="learner-badge">Learner</span>
+        </div>
+        <ul id="insights-list" class="insights-list"></ul>
+      </section>
+
+      <!-- TAB 1: ADAPTIVE SOCRATIC TUTOR -->
+      <section
+        id="panel-tutor"
+        role="tabpanel"
+        aria-labelledby="tab-tutor"
+        class="tab-panel active"
+      >
+        <div class="two-col">
+          <article class="card">
+            <h2>Socratic Adaptive Companion</h2>
+            <p class="muted">
+              Choose a topic, ask your doubt, and climb scaffolding tiers instead of jumping
+              straight to rote answers.
+            </p>
+
+            <form id="tutor-form" class="stack-form">
+              <label for="tutor-topic">Curriculum Topic</label>
+              <select id="tutor-topic" name="topicId"></select>
+
+              <label for="tutor-tier">Scaffolding Tier</label>
+              <select id="tutor-tier" name="tier">
+                <option value="nudge">1. Socratic Nudge (Guided Clue)</option>
+                <option value="analogy">2. Localised Real-World Analogy</option>
+                <option value="worked_example">3. Step-by-Step Worked Example</option>
+                <option value="mastery_check">4. Mastery Checkpoint Question</option>
+              </select>
+
+              <label for="tutor-difficulty">Adaptive Difficulty</label>
+              <select id="tutor-difficulty" name="difficulty">
+                <option value="foundation">Foundation (Step-by-Step)</option>
+                <option value="standard" selected>Standard (Board Level)</option>
+                <option value="challenge">Challenge (Olympiad / Deep)</option>
+              </select>
+
+              <label for="tutor-question">Your Question or Concept Doubt (Optional)</label>
+              <textarea
+                id="tutor-question"
+                name="question"
+                rows="3"
+                maxlength="300"
+                placeholder="e.g., Why does braking recover energy in Pune Metro?"
+              ></textarea>
+
+              <div class="btn-row">
+                <button type="submit" class="btn btn-primary">Ask Adaptive Tutor</button>
+                <button type="button" id="btn-next-tier" class="btn btn-secondary">
+                  Next Hint Tier
+                </button>
+              </div>
+            </form>
+          </article>
+
+          <article class="card" aria-live="polite">
+            <div class="card-header-row">
+              <h2 id="tutor-output-title">Tutor Dialogue</h2>
+              <div class="btn-row">
+                <span id="tutor-engine-badge" class="badge badge-info">Offline Socratic</span>
+                <button
+                  type="button"
+                  id="btn-speak-tutor"
+                  class="btn btn-outline btn-sm"
+                  aria-label="Read tutor response aloud"
+                >
+                  Read Aloud
+                </button>
+              </div>
+            </div>
+            <p id="tutor-bilingual-chip" class="bilingual-chip"></p>
+            <div id="tutor-formula-box" class="formula-box"></div>
+            <p id="tutor-message" class="tutor-message"></p>
+            <div class="prereq-wrap">
+              <strong>Prerequisites:</strong>
+              <span id="tutor-prereqs" class="muted"></span>
+            </div>
+            <div class="btn-row">
+              <button type="button" id="btn-tutor-understood" class="btn btn-success">
+                I Understand (+15m Mastery Log)
+              </button>
+              <button type="button" id="btn-open-visual" class="btn btn-outline">
+                Open Visual Aid
+              </button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- TAB 2: MULTIMODAL LAB & FLASHCARDS -->
+      <section
+        id="panel-multimodal"
+        role="tabpanel"
+        aria-labelledby="tab-multimodal"
+        class="tab-panel"
+        hidden
+      >
+        <div class="two-col">
+          <article class="card">
+            <div class="card-header-row">
+              <h2 id="visual-heading">Interactive Multimodal Visual Lab</h2>
+              <button type="button" id="btn-speak-visual" class="btn btn-outline btn-sm">
+                Speak Summary
+              </button>
+            </div>
+
+            <label for="visual-topic-select">Select Visual Simulation</label>
+            <select id="visual-topic-select"></select>
+
+            <div class="slider-group">
+              <div class="card-header-row">
+                <label for="visual-param-slider" id="visual-param-label">Parameter</label>
+                <strong id="visual-param-value">0</strong>
+              </div>
+              <input type="range" id="visual-param-slider" min="1" max="10" step="1" value="5" />
+            </div>
+
+            <div
+              id="visual-svg-host"
+              class="svg-canvas"
+              role="img"
+              aria-label="Interactive concept diagram"
+            ></div>
+
+            <div class="sim-readout">
+              <p id="sim-headline" class="sim-headline"></p>
+              <p id="sim-metric" class="sim-metric"></p>
+              <p id="sim-summary" class="muted"></p>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-header-row">
+              <h2>Bilingual Flashcard Deck (SM-2)</h2>
+              <button type="button" id="btn-open-card-modal" class="btn btn-secondary btn-sm">
+                + New Card
+              </button>
+            </div>
+            <p id="flashcard-queue-info" class="muted"></p>
+
+            <div
+              id="flashcard-stage"
+              class="flashcard"
+              tabindex="0"
+              role="region"
+              aria-label="Active Flashcard"
+            >
+              <p id="flashcard-topic-tag" class="badge badge-info"></p>
+              <h3 id="flashcard-front"></h3>
+              <p id="flashcard-hint" class="bilingual-chip"></p>
+              <p id="flashcard-back" class="flashcard-back" hidden></p>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" id="btn-flip-card" class="btn btn-primary">Flip Answer</button>
+              <button type="button" id="btn-speak-card" class="btn btn-outline">
+                Audio Pronunciation
+              </button>
+            </div>
+
+            <div class="sm2-grid" aria-label="Spaced Repetition Recall Rating">
+              <button type="button" class="btn btn-danger sm2-rate" data-quality="0">
+                Again (1d)
+              </button>
+              <button type="button" class="btn btn-warning sm2-rate" data-quality="1">Hard</button>
+              <button type="button" class="btn btn-success sm2-rate" data-quality="2">Good</button>
+              <button type="button" class="btn btn-primary sm2-rate" data-quality="3">Easy</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- TAB 3: LOCALISED CURRICULUM EXPLORER -->
+      <section
+        id="panel-curriculum"
+        role="tabpanel"
+        aria-labelledby="tab-curriculum"
+        class="tab-panel"
+        hidden
+      >
+        <article class="card">
+          <h2>Localised Curriculum Matrix (Maharashtra SSC / CBSE / ICSE)</h2>
+          <div class="filter-bar">
+            <label>
+              <span>Subject</span>
+              <select id="filter-subject">
+                <option value="all">All Subjects</option>
+                <option value="Physics">Physics</option>
+                <option value="Mathematics">Mathematics</option>
+                <option value="Biology">Biology</option>
+                <option value="Computer Science">Computer Science</option>
+                <option value="Environmental Studies">Environmental Studies</option>
+              </select>
+            </label>
+
+            <label>
+              <span>Board</span>
+              <select id="filter-board">
+                <option value="all">All Boards</option>
+                <option value="Maharashtra">Maharashtra SSC</option>
+                <option value="CBSE">CBSE / NCERT</option>
+                <option value="ICSE">ICSE</option>
+              </select>
+            </label>
+
+            <label class="filter-search">
+              <span>Search Concepts or Marathi/Hindi Terms</span>
+              <input
+                type="search"
+                id="filter-query"
+                placeholder="Search e.g. Pune Metro, त्रिकोणमिती, Ohm..."
+              />
+            </label>
+          </div>
+
+          <div id="curriculum-grid" class="curriculum-grid"></div>
+        </article>
+      </section>
+
+      <!-- TAB 4: ADAPTIVE QUIZ STUDIO -->
+      <section
+        id="panel-practice"
+        role="tabpanel"
+        aria-labelledby="tab-practice"
+        class="tab-panel"
+        hidden
+      >
+        <article class="card">
+          <div class="card-header-row">
+            <h2>Adaptive Diagnostic Quiz</h2>
+            <span id="quiz-calibration-badge" class="badge badge-info">Calibrating...</span>
+          </div>
+
+          <div class="quiz-controls">
+            <label for="quiz-topic-select">Quiz Topic</label>
+            <select id="quiz-topic-select"></select>
+          </div>
+
+          <div id="quiz-question-box" class="quiz-box">
+            <p id="quiz-meta" class="muted"></p>
+            <h3 id="quiz-prompt"></h3>
+            <div
+              id="quiz-options"
+              class="quiz-options"
+              role="radiogroup"
+              aria-label="Quiz choices"
+            ></div>
+            <div id="quiz-feedback" class="quiz-feedback" aria-live="polite"></div>
+            <div class="btn-row">
+              <button type="button" id="btn-next-question" class="btn btn-secondary">
+                Next Adaptive Question
+              </button>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- TAB 5: STUDY PLANNER, LOGS & CSV EXPORT -->
+      <section
+        id="panel-planner"
+        role="tabpanel"
+        aria-labelledby="tab-planner"
+        class="tab-panel"
+        hidden
+      >
+        <div class="two-col">
+          <article class="card">
+            <h2>Learner Profile &amp; Study Log</h2>
+            <form id="prefs-form" class="stack-form">
+              <label for="pref-name">Student Name / Class</label>
+              <input type="text" id="pref-name" maxlength="40" required />
+
+              <label for="pref-daily-goal">Daily Study Goal (Minutes)</label>
+              <input type="number" id="pref-daily-goal" min="10" max="360" required />
+
+              <button type="submit" class="btn btn-secondary">Save Learner Goal</button>
+            </form>
+
+            <hr class="divider" />
+
+            <h3>Log Study Session</h3>
+            <form id="session-form" class="stack-form">
+              <label for="session-topic">Topic</label>
+              <select id="session-topic"></select>
+
+              <div class="split-fields">
+                <div>
+                  <label for="session-minutes">Minutes (1-480)</label>
+                  <input type="number" id="session-minutes" min="1" max="480" value="25" required />
+                </div>
+                <div>
+                  <label for="session-accuracy">Accuracy % (0-100)</label>
+                  <input
+                    type="number"
+                    id="session-accuracy"
+                    min="0"
+                    max="100"
+                    value="80"
+                    required
+                  />
+                </div>
+              </div>
+
+              <label for="session-date">Date</label>
+              <input type="date" id="session-date" required />
+
+              <label for="session-note">Reflection Note</label>
+              <input
+                type="text"
+                id="session-note"
+                maxlength="160"
+                placeholder="Key takeaway or mistake to revisit"
+              />
+
+              <button type="submit" class="btn btn-primary">Record Study Session</button>
+            </form>
+          </article>
+
+          <article class="card">
+            <div class="card-header-row">
+              <h2>Recent Sessions &amp; Safe Backup</h2>
+              <div class="btn-row-compact">
+                <button type="button" id="btn-export-csv" class="btn btn-outline btn-sm">
+                  Export DDE-Safe CSV
+                </button>
+                <label class="btn btn-outline btn-sm file-label">
+                  Import CSV
+                  <input type="file" id="input-import-csv" accept=".csv,text/csv" class="sr-only" />
+                </label>
+                <button type="button" id="btn-reset-data" class="btn btn-danger btn-sm">
+                  Reset
+                </button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Topic</th>
+                    <th>Time</th>
+                    <th>Score</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="sessions-tbody"></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- Accessible Modal for Creating Custom Bilingual Flashcard -->
+    <div
+      id="card-modal"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-title"
+      hidden
+    >
+      <div class="modal-card">
+        <div class="card-header-row">
+          <h2 id="modal-title">Create Bilingual Flashcard</h2>
+          <button
+            type="button"
+            id="btn-close-modal"
+            class="btn btn-outline btn-sm"
+            aria-label="Close modal"
+          >
+            Close (Esc)
+          </button>
+        </div>
+        <form id="custom-card-form" class="stack-form">
+          <label for="card-topic">Topic</label>
+          <select id="card-topic" required></select>
+
+          <label for="card-front">Question / Front</label>
+          <input type="text" id="card-front" minlength="2" maxlength="180" required />
+
+          <label for="card-back">Answer / Back</label>
+          <textarea id="card-back" rows="2" minlength="2" maxlength="300" required></textarea>
+
+          <label for="card-bilingual">Marathi / Hindi Memory Hook (Optional)</label>
+          <input type="text" id="card-bilingual" maxlength="120" />
+
+          <button type="submit" class="btn btn-primary">Save Flashcard</button>
+        </form>
+      </div>
+    </div>
+
+    <footer class="site-footer" role="contentinfo">
+      <div class="container footer-inner">
+        <p>
+          <strong>VidyaSutra</strong> &mdash; Privacy-first Adaptive Tutoring, Multimodal Aids &amp;
+          Localised Curriculum. Zero tracking, offline-ready.
+        </p>
+        <p class="muted">WCAG 2.1 AA Compliant &bull; MIT Licensed</p>
+      </div>
+    </footer>
+
+    <script type="module" src="/js/app.js"></script>
+  </body>
+</html>
